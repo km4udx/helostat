@@ -1,0 +1,560 @@
+ESP32 HELIOSTAT SOFTWARE BUILD SPECIFICATION
+
+1. PLATFORM
+
+1.1 Controller = HiLetgo ESP32 DevKitC (ESP-32D Dual Core)
+
+1.2 RTC = DS3231 Battery-Backed Real Time Clock
+
+1.3 Pan Servo = MG995
+
+1.4 Tilt Servo = MG995
+
+1.5 Default RTC Pins
+
+1.5.1 SDA = GPIO 21
+
+1.5.2 SCL = GPIO 22
+
+1.6 Default Servo Pins
+
+1.6.1 Pan Servo = GPIO 18
+
+1.6.2 Tilt Servo = GPIO 19
+
+2. SITE CONFIGURATION
+
+2.1 Default Location = FM18iw
+
+2.2 Approximate Elevation = 200 feet ASL
+
+2.3 Latitude and Longitude shall be derived from the configured location.
+
+2.4 Location shall be configurable from the Web UI.
+
+2.5 Location parameters shall be stored in Preferences.
+
+3. TARGET CONFIGURATION
+
+3.1 Fixed Window Target
+
+3.2 Horizontal Distance = 10 feet
+
+3.3 Vertical Offset = 5 feet above mirror
+
+3.4 Default Target Bearing = 30°
+
+3.5 Target Bearing represents the magnetic bearing from the mirror to the target.
+
+3.6 Target Bearing shall be configurable from the Web UI.
+
+3.7 Target Bearing shall be stored in Preferences.
+
+3.8 Target Bearing shall not be hard-coded in firmware.
+
+3.9 Mirror Size = 6 inch square
+
+3.10 Target Elevation shall be calculated from configured target geometry.
+
+3.11 Default Target Elevation shall be derived from:
+
+3.11.1 Horizontal Distance = 10 feet
+
+3.11.2 Vertical Offset = 5 feet
+
+3.12 Target Elevation shall be displayed on the Status Page.
+
+4. TRACKING
+
+4.1 Astronomical calculations only.
+
+4.2 No optical sensors.
+
+4.3 Calculate solar azimuth.
+
+4.4 Calculate solar elevation.
+
+4.5 Calculate Sun vector.
+
+4.6 Calculate Target vector.
+
+4.7 Calculate Mirror Normal vector using:
+
+4.7.1 Mirror Normal = Normalize(Sun Vector + Target Vector)
+
+4.8 Convert Mirror Normal vector into pan and tilt servo commands.
+
+4.9 Apply calibration offsets.
+
+4.10 Apply servo limits.
+
+4.11 Automatic tracking after boot.
+
+4.12 Automatic tracking recovery after power failure.
+
+4.13 Automatic tracking recovery after Wi-Fi failure.
+
+4.14 Servo movement shall use ease-in/ease-out motion.
+
+4.15 Servo movement shall occur only when commanded position changes exceed a configurable threshold.
+
+5. TIME MANAGEMENT
+
+5.1 RTC is the primary time source.
+
+5.2 NTP is the secondary time source.
+
+5.3 RTC shall be updated from NTP whenever available.
+
+5.4 Continue operation during Wi-Fi outages.
+
+5.5 Continue operation without Internet access.
+
+5.6 Continue operation after router failures.
+
+5.7 Continue operation after power restoration using RTC time.
+
+5.8 Continue full heliostat operation when Wi-Fi credentials are unavailable or invalid.
+
+6. STARTUP SEQUENCE
+
+6.1 Load Preferences.
+
+6.2 Initialize RTC.
+
+6.3 Read RTC time.
+
+6.4 Attempt Wi-Fi connection.
+
+6.5 Attempt NTP synchronization.
+
+6.6 Calculate current heliostat position.
+
+6.7 Attach servos.
+
+6.8 Do not command arbitrary startup positions.
+
+6.9 Smoothly move to calculated position.
+
+6.10 Enter automatic tracking mode.
+
+7. SOLAR OPERATING WINDOW
+
+7.1 AM Start Elevation Threshold.
+
+7.2 PM Stop Elevation Threshold.
+
+7.3 Default AM Start Threshold = 15°.
+
+7.4 Default PM Stop Threshold = 15°.
+
+7.5 AM Threshold configurable.
+
+7.6 PM Threshold configurable.
+
+7.7 AM and PM thresholds may differ.
+
+7.8 Optional Earliest Start Time.
+
+7.9 Optional Latest Stop Time.
+
+7.10 Time limits operate in conjunction with elevation thresholds.
+
+8. PARKING
+
+8.1 Automatic parking enabled.
+
+8.2 Manual Park Now command.
+
+8.3 Configurable Park Pan Angle.
+
+8.4 Configurable Park Tilt Angle.
+
+8.5 Automatic transition from Park to Tracking.
+
+8.6 Automatic transition from Tracking to Park.
+
+8.7 Smooth transitions into and out of Park.
+
+9. CALIBRATION
+
+9.1 Pan Offset.
+
+9.2 Tilt Offset.
+
+9.3 Target Bearing Adjustment.
+
+9.4 Live adjustment from Web UI.
+
+9.5 Store calibration values in Preferences.
+
+9.6 Restore calibration values after reboot.
+
+9A. HELIOSTAT GEOMETRY
+
+9A.1 Horizontal Distance to Target.
+
+9A.2 Vertical Offset to Target.
+
+9A.3 Target Bearing.
+
+9A.4 Calculated Target Elevation.
+
+9A.5 All target geometry parameters shall be configurable from the Web UI.
+
+9A.6 All target geometry parameters shall be stored in Preferences.
+
+9A.7 Changes to target geometry shall take effect immediately.
+
+10. SERVO PROTECTION
+
+10.1 Pan Minimum Limit.
+
+10.2 Pan Maximum Limit.
+
+10.3 Tilt Minimum Limit.
+
+10.4 Tilt Maximum Limit.
+
+10.5 Default Servo Limits = 10° to 170°.
+
+10.6 Software limit enforcement.
+
+11. WEB INTERFACE
+
+11.1 Status Page.
+
+11.2 Control Page.
+
+11.3 Calibration Page.
+
+11.4 Solar Settings Page.
+
+11.5 Wi-Fi Configuration Page.
+
+11.6 Diagnostics Page.
+
+11.7 Simulation Page.
+
+11.8 Mobile-friendly design.
+
+11.9 Desktop browser support.
+
+11.10 No cloud services required.
+
+12. STATUS DISPLAY
+
+12.1 Current Date.
+
+12.2 Current Time.
+
+12.3 Time Source.
+
+12.4 RTC Status.
+
+12.5 Last NTP Synchronization Time.
+
+12.6 Wi-Fi Status.
+
+12.7 Wi-Fi RSSI.
+
+12.8 ESP32 Uptime.
+
+12.9 Solar Azimuth.
+
+12.10 Solar Elevation.
+
+12.11 Current Pan Angle.
+
+12.12 Current Tilt Angle.
+
+12.13 Tracking State.
+
+12.14 Park State.
+
+12.15 Operating Mode.
+
+12.16 Target Bearing.
+
+12.17 Target Elevation.
+
+12.18 Mirror Normal Azimuth.
+
+12.19 Mirror Normal Elevation.
+
+13. MANUAL CONTROL
+
+13.1 Tracking ON/OFF.
+
+13.2 Park Now.
+
+13.3 Go To Tracking Position.
+
+13.4 Manual Pan Control.
+
+13.5 Manual Tilt Control.
+
+13.6 Coarse Adjustment = ±5°.
+
+13.7 Fine Adjustment = ±1°.
+
+13.8 Ultra-Fine Adjustment = ±0.2°.
+
+14. WIFI PROVISIONING
+
+14.1 If no Wi-Fi credentials are stored, the system shall create a setup access point.
+
+14.2 Default setup SSID shall be "Heliostat-Setup".
+
+14.3 User shall connect using phone, tablet, or computer.
+
+14.4 User shall enter Wi-Fi SSID and password.
+
+14.5 Credentials shall be stored in Preferences.
+
+14.6 System shall automatically reconnect on future boots.
+
+14.7 User shall be able to modify credentials from the Web UI.
+
+14.8 Failure to connect to Wi-Fi shall not prevent heliostat operation.
+
+15. CONFIGURATION STORAGE
+
+15.1 Store all user settings in ESP32 Preferences.
+
+15.2 Restore all settings after reboot.
+
+15.3 Store Wi-Fi credentials.
+
+15.4 Store calibration values.
+
+15.5 Store servo limits.
+
+15.6 Store park positions.
+
+15.7 Store operating thresholds.
+
+15.8 Store time limits.
+
+15.9 Store target parameters.
+
+15.10 Store location parameters.
+
+15.11 Store target geometry parameters.
+
+16. DIAGNOSTICS
+
+16.1 Event Log.
+
+16.2 Store last 100 events.
+
+16.3 Circular buffer implementation.
+
+16.4 Log boot events.
+
+16.5 Log Wi-Fi events.
+
+16.6 Log NTP events.
+
+16.7 Log RTC events.
+
+16.8 Log tracking events.
+
+16.9 Log parking events.
+
+16.10 Log configuration changes.
+
+16.11 View log from Web UI.
+
+16.12 Clear Log command.
+
+16.13 Display calculated Sun vector.
+
+16.14 Display calculated Target vector.
+
+16.15 Display calculated Mirror Normal vector.
+
+16.16 Display active servo limit conditions.
+
+17. SIMULATION MODE
+
+17.1 Simulation Mode selectable from Web UI.
+
+17.2 Servo outputs disabled during simulation.
+
+17.3 Real tracking calculations continue normally.
+
+17.4 User may enter simulated date.
+
+17.5 User may enter simulated time.
+
+17.6 User may execute single calculation.
+
+17.7 User may execute Run Day Simulation.
+
+17.8 Default Run Day Simulation duration = 60 seconds.
+
+17.9 Simulation speed approximately 1440× real time.
+
+17.10 Simulation display updates once per second.
+
+17.11 Display simulated Solar Azimuth.
+
+17.12 Display simulated Solar Elevation.
+
+17.13 Display calculated Pan Angle.
+
+17.14 Display calculated Tilt Angle.
+
+17.15 Display final servo command values.
+
+17.16 Display current operating state.
+
+17.17 Display active limit conditions.
+
+17.18 Display event summary generated during simulation.
+
+17.19 Run Day Simulation shall display approximately 60 updates during a 60-second simulation.
+
+17.20 Simulation output shall be displayed directly on the Web UI.
+
+17.21 Simulation shall use actual solar position calculations.
+
+17.22 Simulation shall use actual target geometry.
+
+17.23 Simulation shall calculate Sun vector.
+
+17.24 Simulation shall calculate Target vector.
+
+17.25 Simulation shall calculate Mirror Normal vector.
+
+17.26 Simulation shall calculate final Pan/Tilt commands.
+
+17.27 Simulation shall display Mirror Normal Azimuth.
+
+17.28 Simulation shall display Mirror Normal Elevation.
+
+17.29 Simulation shall display Target Elevation.
+
+17.30 Simulation shall provide top-view geometry visualization.
+
+17.31 Simulation shall provide side-view geometry visualization.
+17.32 Simulation Mode shall use the same heliostat geometry calculations as Live Mode.
+
+17.33 Simulation Mode shall use the same servo geometry mapping as Live Mode.
+
+17.34 Simulation Mode shall use the same servo limit enforcement as Live Mode.
+
+17.35 Simulation Mode shall use the same calibration values as Live Mode.
+
+17.36 Simulation Mode shall function as a software validation environment for heliostat operation.
+
+18. DESIGN GOAL
+
+18.1 Fully autonomous heliostat operation.
+
+18.2 Automatic sunlight reflection into fixed target window.
+
+18.3 Automatic operation after power restoration.
+
+18.4 Automatic operation during Wi-Fi outages.
+
+18.5 No dependence on Internet access.
+
+18.6 Full configuration through Web UI.
+
+18.7 Full testing capability without physical servo movement.
+
+18.8 Ability to simulate an entire day of operation in approximately one minute.
+
+18.9 No requirement to connect servos during software testing.
+
+18.10 No requirement to wait for actual sunrise or sunset during software testing.
+
+19. SERVO GEOMETRY MAPPING
+
+19.1 The heliostat shall calculate the Mirror Normal vector independent of servo geometry.
+
+19.2 Servo geometry shall be treated as a separate translation layer between calculated Mirror Normal and physical servo commands.
+
+19.3 The system shall support Pan Servo Center calibration.
+
+19.4 The system shall support Tilt Servo Center calibration.
+
+19.5 The system shall support Pan Servo Direction calibration.
+
+19.5.1 Normal Direction
+
+19.5.2 Reversed Direction
+
+19.6 The system shall support Tilt Servo Direction calibration.
+
+19.6.1 Normal Direction
+
+19.6.2 Reversed Direction
+
+19.7 The system shall support Pan Scale calibration.
+
+19.8 The system shall support Tilt Scale calibration.
+
+19.9 The system shall support configurable Pan Minimum Limit.
+
+19.10 The system shall support configurable Pan Maximum Limit.
+
+19.11 The system shall support configurable Tilt Minimum Limit.
+
+19.12 The system shall support configurable Tilt Maximum Limit.
+
+19.13 Default Pan Minimum Limit = 10°
+
+19.14 Default Pan Maximum Limit = 170°
+
+19.15 Default Tilt Minimum Limit = 10°
+
+19.16 Default Tilt Maximum Limit = 170°
+
+19.17 The system shall display calculated Mirror Normal Azimuth.
+
+19.18 The system shall display calculated Mirror Normal Elevation.
+
+19.19 The system shall display final Pan Servo Command.
+
+19.20 The system shall display final Tilt Servo Command.
+
+19.21 The system shall indicate when software limits modify a commanded position.
+
+19.22 The system shall indicate when a servo command is clipped by a limit.
+
+19.23 Servo calibration changes shall take effect immediately.
+
+19.24 Servo calibration values shall be stored in Preferences.
+
+19.25 Servo calibration values shall be restored after reboot.
+
+19.26 Simulation Mode shall use the same servo geometry mapping as Live Mode.
+
+19.27 Simulation Mode shall display:
+
+19.27.1 Mirror Normal Azimuth
+
+19.27.2 Mirror Normal Elevation
+
+19.27.3 Pan Servo Command
+
+19.27.4 Tilt Servo Command
+
+19.27.5 Active Limit Conditions
+
+19.28 The same geometry mapping code shall be used by:
+
+19.28.1 Live Tracking
+
+19.28.2 Manual Positioning
+
+19.28.3 Simulation Mode
+
+19.29 Calibration shall allow correction for mechanical mounting errors without changing firmware.
+
+19.30 Calibration shall allow correction for servo horn installation offsets without changing firmware.
+
+19.31 Calibration shall allow replacement of a servo without requiring source code changes.
